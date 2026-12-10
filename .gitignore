@@ -1,0 +1,68 @@
+# ==========================================
+# Secrets & Environment Variables
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ==========================================
+# Python Virtual Environments & Bytecode
+# ==========================================
+venv/
+.venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# ==========================================
+# Vector Store, Embeddings & Data Artifacts
+# ==========================================
+vectorstore/
+chroma/
+*.sqlite3
+*.db
+*.pkl
+data/processed/*
+!data/processed/.gitkeep
+data/raw/*
+!data/raw/.gitkeep
+
+# ==========================================
+# Caches, Logs & Temporary Files
+# ==========================================
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+htmlcov/
+.coverage
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.bak
+
+# ==========================================
+# IDE & Editor Files
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ==========================================
+# OS-Generated Files
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini

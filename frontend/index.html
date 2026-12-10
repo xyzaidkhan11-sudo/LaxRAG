@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexRAG — Legal Domain Research Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">§</div>
+        <div>
+          <h1>LexRAG</h1>
+          <p>Indian Legal Intelligence</p>
+        </div>
+        <button class="icon-btn mobile-close" id="closeSidebarBtn" title="Close sidebar">✕</button>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>System Status</h2>
+          <span class="status-pill" id="healthBadge">Checking...</span>
+        </div>
+        <div class="stats-grid" id="healthStats">
+          <div class="stat-item">
+            <span class="stat-label">Embeddings</span>
+            <span class="stat-value" id="statDim">768-d MPNet</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Chunks</span>
+            <span class="stat-value" id="statChunks">—</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">LLM</span>
+            <span class="stat-value" id="statLlm">—</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Documents</span>
+            <span class="stat-value" id="statDocs">—</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Retrieval Filters</h2>
+          <button class="link-btn" id="resetFiltersBtn">Reset</button>
+        </div>
+        <div class="filter-group">
+          <label for="filterAct">Act / Statute</label>
+          <select id="filterAct">
+            <option value="">All Indexed Acts</option>
+            <option value="BNS 2023">Bharatiya Nyaya Sanhita, 2023</option>
+            <option value="BSA 2023">Bharatiya Sakshya Adhiniyam, 2023</option>
+            <option value="Constitution">Constitution of India</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="filterSection">Section #</label>
+            <input type="text" id="filterSection" placeholder="e.g. 103" />
+          </div>
+          <div class="filter-group">
+            <label for="filterArticle">Article #</label>
+            <input type="text" id="filterArticle" placeholder="e.g. 21" />
+          </div>
+        </div>
+        <div class="filter-group">
+          <label for="retrievalMode">Search Mode</label>
+          <select id="retrievalMode">
+            <option value="hybrid" selected>Hybrid (BM25 + Vector + RRF)</option>
+            <option value="vector">Semantic Vector Only</option>
+            <option value="bm25">BM25 Keyword Only</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <div class="range-label">
+            <label for="topK">Top-K Passages</label>
+            <span id="topKVal">6</span>
+          </div>
+          <input type="range" id="topK" min="1" max="12" value="6" />
+        </div>
+        <div class="filter-group">
+          <div class="range-label">
+            <label for="simThreshold">Similarity Threshold</label>
+            <span id="simThresholdVal">0.20</span>
+          </div>
+          <input type="range" id="simThreshold" min="0" max="0.7" step="0.05" value="0.20" />
+        </div>
+      </section>
+
+      <section class="panel docs-panel">
+        <div class="panel-header">
+          <h2>Indexed Corpus</h2>
+        </div>
+        <div class="docs-list" id="docsList">
+          <p class="muted">Loading corpus metadata...</p>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu" id="openSidebarBtn" title="Open sidebar">☰</button>
+          <div>
+            <h2>Legal Research Console</h2>
+            <p class="subtitle">Context-grounded answers with verifiable statutory &amp; constitutional citations</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-secondary" id="clearChatBtn">Clear Chat</button>
+        </div>
+      </header>
+
+      <div class="error-banner hidden" id="errorBanner" role="alert">
+        <span id="errorText"></span>
+        <button class="icon-btn" id="dismissErrorBtn">✕</button>
+      </div>
+
+      <section class="chat-feed" id="chatFeed">
+        <div class="welcome-card" id="welcomeCard">
+          <div class="welcome-badge">HYBRID LEGAL RAG • PARENT-CHILD RETRIEVAL</div>
+          <h3>Ask a question about Indian Criminal Law, Evidence, or the Constitution</h3>
+          <p>
+            Answers are strictly grounded in the indexed texts of the <strong>Bharatiya Nyaya Sanhita (BNS), 2023</strong>,
+            <strong>Bharatiya Sakshya Adhiniyam (BSA), 2023</strong>, and the <strong>Constitution of India</strong>.
+          </p>
+          <div class="suggestions-grid" id="suggestionsGrid">
+            <button class="suggestion-chip" data-query="What is the punishment for murder under Section 103 of BNS 2023?">
+              Punishment for murder under Section 103 BNS 2023
+            </button>
+            <button class="suggestion-chip" data-query="Explain Article 21 of the Constitution of India regarding protection of life and personal liberty.">
+              Article 21: Protection of life and personal liberty
+            </button>
+            <button class="suggestion-chip" data-query="What are the provisions for admissibility of electronic or digital records under Bharatiya Sakshya Adhiniyam 2023?">
+              Admissibility of electronic records under BSA 2023
+            </button>
+            <button class="suggestion-chip" data-query="What are the Fundamental Duties listed in Article 51A of the Constitution?">
+              Fundamental Duties under Article 51A
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="composer-wrap">
+        <form class="composer" id="chatForm">
+          <textarea
+            id="queryInput"
+            rows="1"
+            placeholder="Ask a legal question (e.g., 'What does Section 63 of BSA 2023 say about electronic records?')..."
+            required
+          ></textarea>
+          <button type="submit" class="btn-primary" id="sendBtn">
+            <span>Analyze</span>
+            <span class="send-arrow">→</span>
+          </button>
+        </form>
+        <p class="disclaimer">
+          LexRAG retrieves directly from indexed PDFs and never fabricates citations. Always verify critical legal matters with official gazettes.
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
